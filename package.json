@@ -1,0 +1,28 @@
+{
+  "name": "noor-dental-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Noor Dental Suite - three desktop programs (reception, chairside, assistant) sharing one SQLite database",
+  "main": "apps/reception/main.js",
+  "scripts": {
+    "build": "node scripts/build-all.mjs",
+    "reception": "electron apps/reception",
+    "chairside": "electron apps/doctor",
+    "assistant": "electron apps/assistant",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource/el-messiri": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "better-sqlite3": "^11.7.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.0",
+    "playwright-core": "^1.49.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.11"
+  }
+}

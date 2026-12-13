@@ -1,0 +1,120 @@
+name: build-windows
+
+# Builds the three Windows programs of Noor Dental Suite.
+# One workflow, three jobs in a matrix: each job stages its app + the shared
+# core/ and hands it to electron-builder, which produces an NSIS installer and
+# a portable exe. The six artifacts come out as:
+#   Noor-Dental-Reception-Setup-1.0.0.exe / Noor-Dental-Reception-Portable-1.0.0.exe
+#   Noor-Dental-Chairside-Setup-1.0.0.exe / Noor-Dental-Chairside-Portable-1.0.0.exe
+#   Noor-Dental-Assistant-Setup-1.0.0.exe / Noor-Dental-Assistant-Portable-1.0.0.exe
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: reception
+            artifact: Noor-Dental-Reception
+            out: reception
+          - app: doctor
+            artifact: Noor-Dental-Chairside
+            out: chairside
+          - app: assistant
+            artifact: Noor-Dental-Assistant
+            out: assistant
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build renderer bundles
+        run: npm run build
+
+      - name: Stage app with the shared core
+        run: node scripts/package.mjs
+
+      # electron-builder resolves production dependencies from the app folder it
+      # is given. The staged folder has no node_modules of its own, so the native
+      # module and its two small runtime dependencies are copied in explicitly;
+      # without this the exe would build and then fail to open a database.
+      - name: Put better-sqlite3 next to the staged app
+        shell: bash
+        run: |
+          set -e
+          for d in build/*/; do
+            mkdir -p "$d/node_modules"
+            for mod in better-sqlite3 bindings file-uri-to-path; do
+              if [ -d "node_modules/$mod" ]; then cp -r "node_modules/$mod" "$d/node_modules/"; fi
+            done
+            echo "$d -> $(ls "$d/node_modules" | tr '\n' ' ')"
+          done
+
+      - name: Build Windows installer and portable exe
+        working-directory: build/${{ matrix.app }}
+        env:
+          # GH_TOKEN must NOT be set here. With a token in the environment and no
+          # publish block, electron-builder resolves a GitHub publisher from the
+          # repo it thinks it is in; the staged app folder has no .git, so the
+          # lookup returns null and the run dies at the end of the portable build
+          # with "Cannot read properties of null (reading 'channel')". The release
+          # is attached by softprops/action-gh-release below, not by the builder.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          # The staged app folder has no electron of its own, so electron-builder
+          # cannot work the version out from node_modules. Read it off the root
+          # package.json and hand it over explicitly.
+          $ev = (Get-Content "$env:GITHUB_WORKSPACE/package.json" -Raw | ConvertFrom-Json).devDependencies.electron
+          $ev = ($ev -replace '^[^0-9]*', '').Split('-')[0]
+          Write-Host "electron version: $ev"
+          # PowerShell mangles a -c.electronVersion=... argument, so pin it in the
+          # staged config instead of on the command line.
+          Add-Content -Path electron-builder.yml -Value "electronVersion: $ev"
+          npx --yes electron-builder@25 --win --config electron-builder.yml --publish never
+
+      # Two things are proven here: the native module really shipped unpacked
+      # inside the build, and it loads under Electron's own ABI.
+      - name: Verify the packaged app carries a working better-sqlite3
+        shell: bash
+        run: |
+          set -e
+          MOD="dist/${{ matrix.out }}/win-unpacked/resources/app.asar.unpacked/node_modules/better-sqlite3"
+          if [ ! -d "$MOD" ]; then echo "::error::better-sqlite3 missing from the package"; ls -R "dist/${{ matrix.out }}/win-unpacked/resources" | head -30; exit 1; fi
+          cat > abi-check.cjs <<'JS'
+          const Database = require(process.argv[2]);
+          const db = new Database(':memory:');
+          if (db.prepare('select 42 as n').get().n !== 42) { throw new Error('bad result'); }
+          console.log('packaged better-sqlite3 loads under Electron OK');
+          JS
+          ELECTRON_RUN_AS_NODE=1 npx electron abi-check.cjs "$PWD/$MOD"
+
+      - name: Collect artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.out }}/*.exe
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.out }}/*.exe
+          draft: false

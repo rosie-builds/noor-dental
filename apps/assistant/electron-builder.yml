@@ -1,0 +1,32 @@
+appId: com.noor.dental.assistant
+productName: Noor Dental Assistant
+copyright: Noor Dental Suite
+directories:
+  output: ../../dist/assistant
+files:
+  - main.js
+  - package.json
+  - dist/**/*
+  - core/**/*
+  - "!**/*.map"
+  - "!**/*.md"
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+win:
+  icon: core/assets/brand/mark.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: Noor-Dental-Assistant-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Noor Dental Assistant
+portable:
+  artifactName: Noor-Dental-Assistant-Portable-${version}.${ext}

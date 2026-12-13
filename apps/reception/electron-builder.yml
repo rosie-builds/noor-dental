@@ -1,0 +1,32 @@
+appId: com.noor.dental.reception
+productName: Noor Dental Reception
+copyright: Noor Dental Suite
+directories:
+  output: ../../dist/reception
+files:
+  - main.js
+  - package.json
+  - dist/**/*
+  - core/**/*
+  - "!**/*.map"
+  - "!**/*.md"
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+win:
+  icon: core/assets/brand/mark.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: Noor-Dental-Reception-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Noor Dental Reception
+portable:
+  artifactName: Noor-Dental-Reception-Portable-${version}.${ext}

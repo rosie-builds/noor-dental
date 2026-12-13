@@ -1,0 +1,32 @@
+appId: com.noor.dental.chairside
+productName: Noor Dental Chairside
+copyright: Noor Dental Suite
+directories:
+  output: ../../dist/chairside
+files:
+  - main.js
+  - package.json
+  - dist/**/*
+  - core/**/*
+  - "!**/*.map"
+  - "!**/*.md"
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+win:
+  icon: core/assets/brand/mark.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: Noor-Dental-Chairside-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Noor Dental Chairside
+portable:
+  artifactName: Noor-Dental-Chairside-Portable-${version}.${ext}
