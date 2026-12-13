@@ -126,3 +126,35 @@ cd build/reception && npx electron-builder --win --config electron-builder.yml
 ## صور الشاشات
 
 موجودة في `screenshots/reception` و `screenshots/doctor` و `screenshots/assistant`.
+
+
+## لقطات من البرامج
+
+الصور التالية تعرض بيانات تجريبية فقط.
+
+![لوحة استقبال اليوم](screenshots/reception/02-dashboard.png)
+*لوحة اليوم في برنامج الاستقبال.*
+
+![جدول مواعيد اليوم](screenshots/reception/03-schedule-day.png)
+*جدول المواعيد اليومي.*
+
+![جدول المواعيد الأسبوعي](screenshots/reception/05-schedule-week.png)
+*عرض المواعيد على مدار الأسبوع.*
+
+![طابور العيادة](screenshots/reception/08-queue.png)
+*متابعة انتظار المرضى وحالات الطابور.*
+
+![تقارير الاستقبال](screenshots/reception/13-reports.png)
+*ملخص التقارير في الاستقبال.*
+
+![لوحة الطبيب](screenshots/doctor/02-today.png)
+*مواعيد الطبيب وحالات الزيارة.*
+
+![خريطة الأسنان](screenshots/doctor/04-odontogram-edit.png)
+*تسجيل حالة الأسنان على الخريطة.*
+
+![خطة العلاج](screenshots/doctor/06-treatment-plan.png)
+*بنود خطة العلاج وإجمالياتها.*
+
+![لوحة المساعدة](screenshots/assistant/02-board.png)
+*لوحة المساعدة لمتابعة تجهيز المرضى والغرف.*
